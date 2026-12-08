@@ -22,7 +22,7 @@ The separate **macOS screen depth** rows describe AppKit screen-memory bits per 
 
 **Save scene** captures the connected workspace. Review the readiness and saved settings on its card, then choose **Preview scene**. Disconnected displays are marked as skipped when the remaining scene is ready. An unavailable saved resolution, ambiguous identity, unavailable software-color adjustment, or missing mirror source prevents the scene from starting. The app checks again against refreshed state before applying, and actual hardware acceptance is still subject to the 15-second confirmation and rollback. Scenes are stored locally at `~/Library/Application Support/BetterDisplayBro/scenes.json`. Demo mode uses in-memory scenes and never writes this store.
 
-**Virtual screens** creates extra desktops for this running app session. They appear in the display sidebar. Select a virtual screen and choose **Open live viewer** to see it locally, or mirror a physical display to it through **Choose source**. Virtual displays use an undocumented macOS API and may be unavailable after an OS update. Removing them releases the app's handle and checks whether macOS removed the screen; some systems require quitting the app to complete removal. Saved definitions live in `~/Library/Application Support/BetterDisplayBro/virtual-displays.json`. Use **Recreate** to request one again; screens are not automatically recreated at login. Saving a definition does not create or reconfigure a screen.
+**Virtual screens** creates extra desktops for this running app session. They appear in the display sidebar. Select a virtual screen and choose **Open live viewer** to see it locally, or mirror a physical display to it through **Choose source**. Virtual displays use an undocumented macOS API and may be unavailable after an OS update. Removing them releases the app's handle and checks whether macOS removed the screen; some systems require quitting the app to complete removal. Saved definitions live in `~/Library/Application Support/BetterDisplayBro/virtual-displays.json`. Use **Recreate** to request one again. Settings → Startup can recreate every saved definition once when the app opens; that option is off by default and never retries a failure on its own. Saving a definition does not create or reconfigure a screen.
 
 The viewer starts only when opened, captures no audio, saves no video, and sends no network traffic. If Screen Recording access is missing, it offers an explicit permission button and a macOS settings link. Closing the viewer stops capture. It is a view of the desktop; it does not forward mouse or keyboard input to another screen. Options include 15/30/60 fps targets, maximum capture width up to 3840 pixels, pointer visibility, horizontal/vertical flipping, a centered view crop, floating above other windows, and full screen. These options do not turn the viewer into network streaming.
 
@@ -30,7 +30,7 @@ For DDC, enable **DDC/CI** in the monitor's own menu first. Discover endpoints, 
 
 ## Keyboard shortcuts
 
-Global adjustments follow the display under the pointer. Toggle them in Settings if another application uses these combinations.
+Global adjustments follow the display under the pointer. Toggle them in Settings, or reassign any of them through **Customize shortcuts**. A new combination needs Control, Option, or Command, and duplicates are rejected without disturbing the registrations that already work. **Restore default shortcuts** puts all five back.
 
 | Keys | Action |
 | --- | --- |

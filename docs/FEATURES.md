@@ -13,9 +13,9 @@ What is implemented today, in detail.
 - Fifteen-second confirmation and rollback for mode, layout, mirroring, and scene changes.
 - Display aliases, favorite resolution/refresh modes, and a linked group for software brightness and warmth.
 - On-demand Apple Silicon DDC/CI hardware brightness, contrast, RGB channel gains, speaker volume, input switching, and power commands. The hardware panel requires explicit endpoint selection, identity confirmation, and a successful read before enabling writes.
-- Named session virtual screens with preset or custom sizes, 24–120 Hz requests, a HiDPI option, and saved definitions for explicit recreation, when the system's private virtual-display API is available.
+- Named session virtual screens with preset or custom sizes, 24–120 Hz requests, a HiDPI option, and saved definitions for explicit recreation or opt-in recreation when the app opens, when the system's private virtual-display API is available.
 - Local live viewers for physical and virtual displays using ScreenCaptureKit, with an explicit Screen Recording permission flow, configurable quality/frame rate, flipping, centered crop, float, and full-screen controls.
 - Local URL automation and an included CLI wrapper for display controls and read-only diagnostics; see [AUTOMATION.md](AUTOMATION.md).
-- Menu bar controls, global keyboard shortcuts, launch-at-login, and local diagnostic export.
+- Menu bar controls, reassignable global keyboard shortcuts, launch-at-login, an in-app self-test, and local diagnostic export.
 
 The exact boundaries and remaining feature gaps are in [FEATURE_PARITY.md](FEATURE_PARITY.md). This build does not yet cover every BetterDisplay feature. DDC and virtual displays are implemented but need hands-on validation with the attached monitors and current macOS build; capability detection alone does not prove a monitor will accept an operation.

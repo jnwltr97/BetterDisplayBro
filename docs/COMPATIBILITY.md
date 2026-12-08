@@ -14,7 +14,7 @@ No hardware results have been contributed yet. Everything below is either verifi
 | Virtual screens | 27.3 (26C5047e) | Apple silicon | None created | Required private classes and selectors present; no screen created |
 | Native scaling install | 27.3 (26C5047e) | Apple silicon | No external Apple display configured | Installer, backup, and restoration covered by filesystem fixtures; no post-restart install recorded |
 | Live viewer | 27.3 (26C5047e) | Apple silicon | Sample displays only | Capture path implemented; no real capture recorded |
-| Global shortcuts | 27.3 (26C5047e) | Development Mac | Not applicable | Registration and conflict reporting tested in demo mode |
+| Global shortcuts | 27.3 (26C5047e) | Development Mac | Not applicable | Registration, conflict reporting, and a reassigned combination tested in demo mode; no physical key press recorded |
 
 "Sample displays only" means the result came from the demo adapter, the controller self-test, or filesystem fixtures. Those runs never change real display configuration. The closure report in [AUDIT.md](AUDIT.md) describes exactly what was and was not exercised.
 
@@ -27,7 +27,7 @@ Real hardware reports are the only way this table grows. A useful report says wh
    ```sh
    ./scripts/betterdisplaybro.sh summary
    ```
-3. Run the self-test, which never changes display settings:
+3. Run the self-test, which never changes display settings, from Settings → Troubleshooting → **Run self-test** or from a terminal:
    ```sh
    ./scripts/verify.sh
    ```

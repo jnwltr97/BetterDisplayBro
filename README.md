@@ -51,7 +51,7 @@ Releases from this project are signed ad hoc, not notarized, because that needs 
 
 Closing the window leaves the icon in the menu bar. Choose **Quit** from that panel to restore your software color adjustments and exit.
 
-## Keyboard shortcuts
+## Keyboard shortcuts (defaults)
 
 | Keys | Action |
 | --- | --- |
@@ -60,7 +60,7 @@ Closing the window leaves the icon in the menu bar. Choose **Quit** from that pa
 | Control + Option + Command + 0 | Undo a pending change and restore colors |
 | Command + 1 | Open the studio while the app is active |
 
-The full list, including the brightness media keys, is in [docs/USAGE.md](docs/USAGE.md).
+The full list, including the brightness media keys, is in [docs/USAGE.md](docs/USAGE.md). Any of these can be reassigned in Settings → Keyboard shortcuts → Customize shortcuts.
 
 ## Known limitations
 

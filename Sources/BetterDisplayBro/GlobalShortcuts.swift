@@ -1,4 +1,5 @@
 import AppKit
+import BetterDisplayBroCore
 import Carbon
 import Combine
 
@@ -21,12 +22,14 @@ final class ShortcutRegistration: ObservableObject {
     }
 
     @Published var state: State = .disabled
+    @Published var bindings: ShortcutBindings = .standard
 }
 
 /// Carbon hot keys are delivered by macOS without a keyboard event tap or
-/// Accessibility permission. Only these exact modifier combinations are handled.
+/// Accessibility permission. Each action's combination comes from ShortcutBindings.
 @MainActor
 final class GlobalShortcuts {
+    static let bindingsKey = "globalShortcutBindings"
     private weak var controller: DisplayController?
     private var hotKeys: [EventHotKeyRef] = []
     private var handler: EventHandlerRef?
@@ -38,7 +41,30 @@ final class GlobalShortcuts {
         self.controller = controller
         self.registration = registration
         UserDefaults.standard.register(defaults: ["globalShortcutsEnabled": true])
+        registration.bindings = Self.storedBindings()
         setEnabled(UserDefaults.standard.bool(forKey: "globalShortcutsEnabled"))
+    }
+
+    /// Unreadable or invalid stored combinations fall back to the defaults
+    /// rather than registering nothing.
+    static func storedBindings(defaults: UserDefaults = .standard) -> ShortcutBindings {
+        guard let data = defaults.data(forKey: bindingsKey),
+              let decoded = ShortcutBindings.decode(from: data) else { return .standard }
+        return decoded
+    }
+
+    /// Validates before touching anything, so a rejected combination leaves the
+    /// working registrations in place.
+    func apply(_ bindings: ShortcutBindings) throws {
+        let validated = try bindings.validated()
+        registration.bindings = validated
+        UserDefaults.standard.set(try validated.encoded(), forKey: Self.bindingsKey)
+        guard isEnabled else { return }
+        setEnabled(true)
+    }
+
+    func resetBindings() throws {
+        try apply(.standard)
     }
 
     private func installHandler() -> Bool {
@@ -69,10 +95,11 @@ final class GlobalShortcuts {
         guard enabled else { registration.state = .disabled; return }
         guard handler != nil || installHandler() else { registration.state = .unavailable; return }
         isEnabled = true
-        registration.state = Self.registerShortcuts { action, key in
+
+        registration.state = Self.registerBindings(registration.bindings) { action, binding in
             var reference: EventHotKeyRef?
-            let status = RegisterEventHotKey(key, UInt32(cmdKey | optionKey | controlKey),
-                                            EventHotKeyID(signature: Self.signature, id: action),
+            let status = RegisterEventHotKey(binding.keyCode, binding.carbonModifiers,
+                                            EventHotKeyID(signature: Self.signature, id: action.identifier),
                                             GetApplicationEventTarget(), 0, &reference)
             guard status == noErr, let reference else { return false }
             hotKeys.append(reference)
@@ -80,22 +107,23 @@ final class GlobalShortcuts {
         }
     }
 
-    static func registerShortcuts(_ register: (UInt32, UInt32) -> Bool) -> ShortcutRegistration.State {
-        let keys: [(UInt32, UInt32, String)] = [
-            (1, UInt32(kVK_UpArrow), "⌃⌥⌘↑ (brighter)"), (2, UInt32(kVK_DownArrow), "⌃⌥⌘↓ (dimmer)"),
-            (3, UInt32(kVK_LeftArrow), "⌃⌥⌘← (cooler)"), (4, UInt32(kVK_RightArrow), "⌃⌥⌘→ (warmer)"),
-            (5, UInt32(kVK_ANSI_0), "⌃⌥⌘0 (restore colors)")
-        ]
+    /// The planning step, separated from Carbon so the failure report can be
+    /// exercised without registering anything.
+    static func registerBindings(_ bindings: ShortcutBindings,
+                                 register: (ShortcutAction, ShortcutBinding) -> Bool) -> ShortcutRegistration.State {
         var conflicts: [String] = []
-        for (action, key, name) in keys where !register(action, key) {
-            conflicts.append(name)
+        for action in ShortcutAction.allCases {
+            let binding = bindings.binding(for: action)
+            if !register(action, binding) {
+                conflicts.append("\(binding.chordLabel) (\(action.title.lowercased()))")
+            }
         }
         return conflicts.isEmpty ? .active : .conflicts(conflicts)
     }
 
     private func perform(_ action: UInt32) {
-        guard isEnabled, let controller else { return }
-        if action == 5 {
+        guard isEnabled, let controller, let kind = ShortcutAction.action(identifier: action) else { return }
+        if kind == .restore {
             controller.restoreColors()
             return
         }
@@ -105,12 +133,12 @@ final class GlobalShortcuts {
         let screenID = (screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
         guard let display = controller.displays.first(where: { $0.id == screenID }),
               display.colorSupported else { return }
-        switch action {
-        case 1: controller.setLinkedBrightness(display.id, value: display.brightness + 0.05)
-        case 2: controller.setLinkedBrightness(display.id, value: display.brightness - 0.05)
-        case 3: controller.setLinkedWarmth(display.id, value: display.warmth - 0.1)
-        case 4: controller.setLinkedWarmth(display.id, value: display.warmth + 0.1)
-        default: break
+        switch kind {
+        case .brighter: controller.setLinkedBrightness(display.id, value: display.brightness + 0.05)
+        case .dimmer: controller.setLinkedBrightness(display.id, value: display.brightness - 0.05)
+        case .cooler: controller.setLinkedWarmth(display.id, value: display.warmth - 0.1)
+        case .warmer: controller.setLinkedWarmth(display.id, value: display.warmth + 0.1)
+        case .restore: break
         }
     }
 

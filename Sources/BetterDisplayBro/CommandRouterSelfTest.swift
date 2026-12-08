@@ -67,9 +67,13 @@ enum CommandRouterSelfTest {
         var reusedMode = differentMode
         reusedMode.refreshRate += 1
         try check(!DisplayEditorIdentity.selectionIsCurrent(differentMode.id, before: main.modes, after: [reusedMode]), "reusing a mode ID for another timing preserved the staged choice")
-        try check(GlobalShortcuts.registerShortcuts { _, _ in true } == .active, "successful shortcut registrations were reported as unavailable")
-        let partial = GlobalShortcuts.registerShortcuts { action, _ in action != 1 && action != 5 }
+        try check(GlobalShortcuts.registerBindings(.standard) { _, _ in true } == .active, "successful shortcut registrations were reported as unavailable")
+        let partial = GlobalShortcuts.registerBindings(.standard) { action, _ in action != .brighter && action != .restore }
         try check(partial == .conflicts(["⌃⌥⌘↑ (brighter)", "⌃⌥⌘0 (restore colors)"]), "the warning did not identify the unavailable shortcuts")
+        var customized = ShortcutBindings.standard
+        customized.set(ShortcutBinding(keyCode: 8, label: "C"), for: .cooler)
+        let customizedConflicts = GlobalShortcuts.registerBindings(customized) { action, _ in action != .cooler }
+        try check(customizedConflicts == .conflicts(["⌃⌥⌘C (cooler)"]), "a customized shortcut was not named in the warning")
         print("Automation self-test passed: \(checks) checks; no hardware changed.")
     }
 }

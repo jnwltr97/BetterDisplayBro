@@ -280,6 +280,8 @@ struct BetterDisplayBroSettings: View {
     @State private var loginError: String?
     @State private var colorRestoreResult: String?
     @State private var colorRestoreFailed = false
+    @State private var recordingAction: ShortcutAction?
+    @State private var shortcutCustomizationError: String?
     @ObservedObject private var shortcutRegistration = BetterDisplayBroDelegate.shortcutRegistration
     @AppStorage("globalShortcutsEnabled") private var shortcutsEnabled = true
     @AppStorage("nativeBrightnessKeysEnabled") private var brightnessKeysEnabled = false
@@ -372,6 +374,36 @@ struct BetterDisplayBroSettings: View {
                 }
                 Text("Control + Option + Command: ↑ / ↓ for brightness, ← / → for warmth, and 0 to restore colors. Adjustments follow the display under your pointer.")
                     .font(.caption).foregroundStyle(.secondary)
+                DisclosureGroup("Customize shortcuts") {
+                    ForEach(ShortcutAction.allCases) { action in
+                        LabeledContent(action.title) {
+                            HStack(spacing: 10) {
+                                Text(shortcutRegistration.bindings.binding(for: action).chordLabel)
+                                    .monospaced()
+                                Button("Change…") { recordingAction = action }
+                                    .craftButton()
+                                    .accessibilityLabel("Change the shortcut for \(action.title)")
+                            }
+                        }
+                    }
+                    Button("Restore default shortcuts") {
+                        do {
+                            try BetterDisplayBroDelegate.shortcuts?.resetBindings()
+                            shortcutCustomizationError = nil
+                        } catch {
+                            shortcutCustomizationError = error.localizedDescription
+                        }
+                    }
+                    if let shortcutCustomizationError {
+                        Text(shortcutCustomizationError)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("Each shortcut needs Control, Option, or Command, and no two actions may share a combination. Shortcuts are registered with macOS, so they need no Accessibility permission.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .disabled(controller.isDemo)
                 Button(controller.pendingChange == nil ? "Restore original display colors" : "Revert preview and restore all display colors") {
                     controller.restoreColors()
                     colorRestoreFailed = controller.errorMessage != nil
@@ -445,6 +477,15 @@ struct BetterDisplayBroSettings: View {
             }
         }
         .formStyle(.grouped)
+        .sheet(item: $recordingAction) { action in
+            ShortcutRecorderSheet(action: action) { binding in
+                guard let shortcuts = BetterDisplayBroDelegate.shortcuts else { return }
+                var updated = shortcutRegistration.bindings
+                updated.set(binding, for: action)
+                try shortcuts.apply(updated)
+                shortcutCustomizationError = nil
+            }
+        }
         .onChange(of: shortcutRegistration.state) { _, state in
             if let warning = state.warning { AccessibilityNotification.Announcement("Shortcut warning. " + warning).post() }
             else if state == .active { AccessibilityNotification.Announcement("All five display shortcuts are active.").post() }
