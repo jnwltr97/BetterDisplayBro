@@ -2,7 +2,7 @@
 
 A free macOS app for taking control of your displays. Dim a monitor that has no brightness keys, get sharper text out of a 1440p screen, arrange and mirror your desktops, and save the whole setup — from one window and one menu bar icon.
 
-Independent project. No account, no subscription, no trial, no activation check, no third-party packages, and nothing sent off your Mac. Every feature is free.
+Independent project. No account, no subscription, no trial, no activation check, no third-party packages, and nothing sent off your Mac. Every feature is free. Current version: **0.7.0**.
 
 ## Screenshots
 
@@ -65,6 +65,12 @@ Closing the window leaves the icon in the menu bar. Choose **Quit** from that pa
 | Command + 1 | Open the studio while the app is active |
 
 The full list, including the brightness media keys, is in [docs/USAGE.md](docs/USAGE.md). Any of these can be reassigned in Settings → Keyboard shortcuts → Customize shortcuts.
+
+## If something goes wrong
+
+1. Open Settings → Troubleshooting → **Run self-test**. It runs the app's own checks in a separate process, changes no display settings, and its output has a Copy button.
+2. Press **Copy shared diagnostics**. The report keeps display sizes, modes, your settings, and shortcut combinations, and leaves out names, identifiers, and error text.
+3. Open a [bug report](https://github.com/jnwltr97/BetterDisplayBruh/issues/new/choose), paste both, and say which monitor and cable you use. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) explains what a useful hardware report contains.
 
 ## Known limitations
 

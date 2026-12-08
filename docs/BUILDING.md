@@ -79,8 +79,8 @@ cache would never be hit.
 
 ```sh
 ./scripts/package-community.sh       # verify, build, and write build/community/
-git tag -a v0.6.0 -m "BetterDisplayBro 0.6.0"
-git push origin v0.6.0               # triggers the packaging workflow
+git tag -a v0.7.0 -m "BetterDisplayBro 0.7.0"
+git push origin v0.7.0               # triggers the packaging workflow
 ```
 
 Create the GitHub release for that tag and attach the app archive, the source
@@ -88,7 +88,7 @@ archive, and `SHA256SUMS` from `build/community/`. To publish from this machine
 instead:
 
 ```sh
-gh release create v0.6.0 build/community/* --title "BetterDisplayBro 0.6.0" --notes-file docs/CHANGELOG.md
+gh release create v0.7.0 build/community/* --title "BetterDisplayBro 0.7.0" --notes-file docs/CHANGELOG.md
 ```
 
 The archives are signed ad hoc (`codesign --sign -`) rather than notarized, so

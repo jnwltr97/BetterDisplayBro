@@ -133,8 +133,8 @@ struct BetterDisplayBroApp: App {
                 Button("About BetterDisplayBro") {
                     NSApp.orderFrontStandardAboutPanel(options: [
                         .applicationName: "BetterDisplayBro",
-                        .applicationVersion: "0.6.0",
-                        .version: "6",
+                        .applicationVersion: AppVersion.short,
+                        .version: AppVersion.build,
                         .credits: NSAttributedString(string: "Your displays. Your controls.\nIndependently built. No account or subscription.\n\nSoftware dimming, display modes, arrangement, mirroring, and scenes.")
                     ])
                     NSApp.activate(ignoringOtherApps: true)
@@ -308,7 +308,7 @@ struct BetterDisplayBroSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Startup") {
-                LabeledContent("BetterDisplayBro", value: "0.6.0 · local build")
+                LabeledContent("BetterDisplayBro", value: "\(AppVersion.short) · local build")
                 Toggle("Open at login", isOn: Binding(get: { loginEnabled }, set: updateLoginSetting))
                     .disabled(controller.isDemo)
                 if !controller.isDemo && SMAppService.mainApp.status == .requiresApproval {

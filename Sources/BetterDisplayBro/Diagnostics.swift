@@ -70,7 +70,7 @@ enum DisplayDiagnostics {
         }
         let report: [String: Any] = [
             "application": "BetterDisplayBro",
-            "version": "0.6.0",
+            "version": AppVersion.short,
             "macOS": ProcessInfo.processInfo.operatingSystemVersionString,
             "generatedAt": ISO8601DateFormatter().string(from: Date()),
             "displayCount": displays.count,
