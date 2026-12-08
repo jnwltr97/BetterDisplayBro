@@ -93,7 +93,7 @@ public enum DisplayCommand: Equatable, Sendable {
             try keys([])
             self = action == "keep" ? .keep : action == "revert" ? .revert : .refresh
         default:
-            throw CommandError("Unknown BetterDisplayBro command “\(action)”. See AUTOMATION.md for supported commands.")
+            throw CommandError("Unknown BetterDisplayBro command “\(action)”. See docs/AUTOMATION.md for supported commands.")
         }
     }
 

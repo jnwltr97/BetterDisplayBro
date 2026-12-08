@@ -14,7 +14,7 @@ mkdir -p "$destination"
 staging="$(mktemp -d "${TMPDIR:-/private/tmp}/BetterDisplayBro-community.XXXXXXXX")"
 trap 'rm -rf "$staging"' EXIT
 mkdir "$staging/BetterDisplayBro"
-for item in Package.swift LICENSE README.md CONTRIBUTING.md AUTOMATION.md HIDPI.md NATIVE_SCALING.md FEATURE_PARITY.md AUDIT.md 'Launch BetterDisplayBro.command' Sources Tests scripts .gitignore; do
+for item in Package.swift LICENSE README.md docs 'Launch BetterDisplayBro.command' Sources Tests scripts .gitignore; do
   cp -R "$project_dir/$item" "$staging/BetterDisplayBro/$item"
 done
 mkdir "$staging/BetterDisplayBro/Resources"

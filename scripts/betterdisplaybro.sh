@@ -16,7 +16,7 @@ Examples (quote the complete URL):
   ./scripts/betterdisplaybro.sh 'betterdisplaybro://revert'
 
 Delivery does not confirm success. The app reports operation errors and preview
-confirmation. See AUTOMATION.md for targets, commands, and recovery.
+confirmation. See docs/AUTOMATION.md for targets, commands, and recovery.
 USAGE
 }
 if [[ $# -ne 1 ]]; then usage >&2; exit 2; fi
