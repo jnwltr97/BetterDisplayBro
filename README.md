@@ -18,6 +18,10 @@ Independent project. No account, no subscription, no trial, no activation check,
 | --- | --- |
 | ![Saved scenes with readiness checks](docs/screenshots/scenes.jpg) | ![Color depth and monitor hardware controls](docs/screenshots/color-depth.jpg) |
 
+| Settings, light | Settings, dark |
+| --- | --- |
+| ![Startup and shortcut settings in light mode](docs/screenshots/settings-light.jpg) | ![Startup and shortcut settings in dark mode](docs/screenshots/settings-dark.jpg) |
+
 These were rendered by the app itself in demo mode with sample displays, so nothing on the machine that produced them was changed.
 
 ## What it does
