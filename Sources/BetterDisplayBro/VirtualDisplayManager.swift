@@ -51,6 +51,29 @@ final class VirtualDisplayManager: ObservableObject {
         definitionError = reason
     }
 
+    /// Recreates every saved definition once, for the opt-in launch setting.
+    /// Failures are collected and reported; nothing is retried automatically.
+    func restoreSavedScreens(canReconcile: @escaping () -> Bool) {
+        checkCapability()
+        loadDefinitions()
+        guard isSupported, !savedDefinitions.isEmpty else { return }
+        var failures: [String] = []
+        var recreated = 0
+        for definition in savedDefinitions {
+            let created = create(name: definition.name, width: definition.width,
+                                 height: definition.height, hiDPI: definition.hiDPI,
+                                 refreshRate: definition.refreshRate,
+                                 definitionID: definition.id, canReconcile: canReconcile)
+            if created { recreated += 1 }
+            else { failures.append("\(definition.name): \(errorMessage ?? "Unknown error.")") }
+        }
+        if !failures.isEmpty {
+            errorMessage = "Saved virtual screens were not all recreated. " + failures.joined(separator: " ")
+        } else {
+            statusMessage = "Recreated \(recreated) saved virtual screen\(recreated == 1 ? "" : "s") at launch."
+        }
+    }
+
     func loadDefinitions() {
         guard persistenceBlockReason == nil else { definitionError = persistenceBlockReason; return }
         do {
@@ -466,7 +489,7 @@ struct VirtualDisplayControlsView: View {
             }
 
             DisclosureGroup {
-                Text("Uses macOS’s private CGVirtualDisplay API. An OS update may disable it, and some systems keep removed screens until this app quits. Active screens belong to this session. Saved definitions stay on this Mac and are recreated only when you choose Recreate. Open viewer shows a local preview; network streaming is not included.")
+                Text("Uses macOS’s private CGVirtualDisplay API. An OS update may disable it, and some systems keep removed screens until this app quits. Active screens belong to this session. Saved definitions stay on this Mac and are recreated only when you choose Recreate or when the launch option in Settings is enabled. Open viewer shows a local preview; network streaming is not included.")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)

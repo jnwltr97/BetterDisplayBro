@@ -92,6 +92,11 @@ struct BetterDisplayBroApp: App {
         if !model.isDemo {
             BetterDisplayBroDelegate.shortcuts = GlobalShortcuts(controller: model, registration: BetterDisplayBroDelegate.shortcutRegistration)
             BetterDisplayBroDelegate.brightnessKeys = NativeBrightnessKeys(controller: model)
+            if UserDefaults.standard.bool(forKey: "recreateVirtualScreensAtLaunch") {
+                VirtualDisplayManager.shared.restoreSavedScreens { [weak model] in
+                    model?.canModifyDisplayConfiguration == true
+                }
+            }
         }
     }
 
@@ -283,6 +288,8 @@ struct BetterDisplayBroSettings: View {
     @AppStorage("allowDisplayAutomation") private var allowDisplayAutomation = false
     @AppStorage("craftAppearance") private var appearanceRaw = CraftAppearance.system.rawValue
     @AppStorage("menuBarShowsResolution") private var showsMenuBarResolution = false
+    @AppStorage("recreateVirtualScreensAtLaunch") private var recreateVirtualScreensAtLaunch = false
+    @StateObject private var selfTest = InAppSelfTest()
 
     var body: some View {
         Form {
@@ -317,6 +324,10 @@ struct BetterDisplayBroSettings: View {
                     .font(.caption)
                 }
                 Text("Keep the app in one location before enabling login launch. If macOS asks, allow it in System Settings → General → Login Items.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Toggle("Recreate saved virtual screens when the app opens", isOn: $recreateVirtualScreensAtLaunch)
+                    .disabled(controller.isDemo)
+                Text("Off by default. Saved definitions are created once at launch, in the order they were saved, and never retried automatically. Recreate and Remove continue to work as before.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Keyboard shortcuts") {
@@ -389,6 +400,31 @@ struct BetterDisplayBroSettings: View {
                     }
                     Text("Includes display and scene names, identifiers, and detailed errors for troubleshooting.")
                         .font(.caption).foregroundStyle(.secondary)
+                }
+                Button(selfTest.isRunning ? "Running self-test…" : "Run self-test") { selfTest.run() }
+                    .disabled(selfTest.isRunning)
+                Text("Runs the same checks as scripts/verify.sh in a separate process with sample displays. Display settings and hardware are not touched.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if let summary = selfTest.summary {
+                    Label(summary, systemImage: selfTest.state == .failed ? "exclamationmark.triangle.fill" : selfTest.state == .passed ? "checkmark.circle" : "hourglass")
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !selfTest.output.isEmpty {
+                    ScrollView {
+                        Text(selfTest.output)
+                            .font(.system(size: 10, design: .monospaced))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(height: 180)
+                    .padding(8)
+                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+                    Button("Copy self-test results") {
+                        let pasteboard = NSPasteboard.general
+                        pasteboard.clearContents()
+                        pasteboard.setString(selfTest.output, forType: .string)
+                    }
                 }
                 Button("Open macOS Display Settings") { openSystemDisplaySettings() }
                 Text("Both exports create a local JSON file. Nothing is uploaded.")
