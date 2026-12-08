@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How controls, previews, and recovery work
+    url: https://github.com/jnwltr97/BetterDisplayBruh/blob/main/docs/USAGE.md
+    about: Read this first for resolution, brightness, DDC, and viewer behaviour.
+  - name: Known gaps and unimplemented features
+    url: https://github.com/jnwltr97/BetterDisplayBruh/blob/main/docs/FEATURE_PARITY.md
+    about: What is deliberately not implemented, and why.
+  - name: Build and verification instructions
+    url: https://github.com/jnwltr97/BetterDisplayBruh/blob/main/docs/BUILDING.md
+    about: Building from source, running tests, and cutting a release.

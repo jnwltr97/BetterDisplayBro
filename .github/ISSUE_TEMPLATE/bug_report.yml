@@ -1,0 +1,93 @@
+name: Bug report
+description: The app misbehaved, or a display feature did not work on your hardware.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Display behaviour depends on the monitor, the cable, and the exact macOS build, so the details below decide whether a report can be diagnosed at all.
+
+        Please remove display serial numbers, desktop screenshots, and anyone else's data before posting.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what the app did instead. Include the exact wording of any error the app showed.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: demo
+    attributes:
+      label: Does demo mode show the same problem?
+      description: Launch the app with `--demo`. If demo mode is correct, the problem most likely involves your hardware or driver rather than the interface.
+      options:
+        - Yes, demo mode shows the same problem
+        - No, demo mode is correct
+        - Not tried
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics JSON
+      description: Settings → Troubleshooting → Export diagnostics for sharing… and paste the file. It omits names and identifiers by default. Use the detailed export only if you are comfortable publishing them.
+      render: json
+    validations:
+      required: false
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and build
+      description: Output of `sw_vers`, for example 26.1 and 25B78.
+    validations:
+      required: true
+
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model and chip
+      description: Apple menu → About This Mac, for example MacBook Pro 14-inch, M4 Pro. Intel Macs behave differently and some features are Apple silicon only.
+    validations:
+      required: true
+
+  - type: input
+    id: display
+    attributes:
+      label: Display, cable, and adapter
+      description: Monitor model, connection type (HDMI, DisplayPort, USB-C, dock, DisplayLink), and whether DDC/CI is enabled in the monitor's own menu.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature area
+      options:
+        - Resolution or scaling
+        - Custom resolutions or native scaling install
+        - Software brightness or warmth
+        - Color depth and output format
+        - Arrangement or mirroring
+        - Scenes
+        - Virtual screens
+        - Monitor hardware (DDC/CI)
+        - Live viewer
+        - Automation or command line
+        - Menu bar, shortcuts, or settings
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The build comes from this repository's current main branch or a release built from it.
+        - label: I read the relevant section of docs/USAGE.md.
+        - label: I know that reports about hardware cannot be verified without my monitor, cable, and macOS build.

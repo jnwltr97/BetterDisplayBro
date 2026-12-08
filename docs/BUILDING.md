@@ -62,3 +62,36 @@ with documented capability gaps; free access does not imply complete feature
 parity with another product. [FEATURE_PARITY.md](FEATURE_PARITY.md) records the
 remaining work, including firmware/OS-specific functions that cannot be verified
 on this machine.
+
+## Continuous integration
+
+`.github/workflows/verify.yml` runs `./scripts/verify.sh` on every push to `main`
+and every pull request, then packages the community archives when a `v*` tag is
+pushed. The job needs a runner that provides the macOS 26 SDK; if the `macos-26`
+label is unavailable, change it to `macos-latest` and confirm the SDK version in
+the toolchain step.
+
+Nothing is cached between runs. `build-environment.sh` keeps SwiftPM and compiler
+caches inside a private scratch directory that is deleted on exit, so a dependency
+cache would never be hit.
+
+## Publishing a release
+
+```sh
+./scripts/package-community.sh       # verify, build, and write build/community/
+git tag -a v0.6.0 -m "BetterDisplayBro 0.6.0"
+git push origin v0.6.0               # triggers the packaging workflow
+```
+
+Create the GitHub release for that tag and attach the app archive, the source
+archive, and `SHA256SUMS` from `build/community/`. To publish from this machine
+instead:
+
+```sh
+gh release create v0.6.0 build/community/* --title "BetterDisplayBro 0.6.0" --notes-file docs/CHANGELOG.md
+```
+
+The archives are signed ad hoc (`codesign --sign -`) rather than notarized, so
+downloaded copies need the one-time Gatekeeper approval described in the
+README. Notarization requires a paid Apple Developer account and is not part of
+this pipeline.

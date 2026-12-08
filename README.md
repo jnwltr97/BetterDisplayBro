@@ -4,6 +4,22 @@ A free macOS app for taking control of your displays. Dim a monitor that has no 
 
 Independent project. No account, no subscription, no trial, no activation check, no third-party packages, and nothing sent off your Mac. Every feature is free.
 
+## Screenshots
+
+| Light mode | Dark mode |
+| --- | --- |
+| ![Display studio in light mode](docs/screenshots/studio-light.jpg) | ![Display studio in dark mode](docs/screenshots/studio-dark.jpg) |
+
+| Resolution and refresh rate | The menu bar panel |
+| --- | --- |
+| ![Resolution picker grouped by workspace size](docs/screenshots/hidpi-picker.jpg) | ![Menu bar panel with one card per display](docs/screenshots/menu-bar.jpg) |
+
+| Saved scenes | Color depth and hardware |
+| --- | --- |
+| ![Saved scenes with readiness checks](docs/screenshots/scenes.jpg) | ![Color depth and monitor hardware controls](docs/screenshots/color-depth.jpg) |
+
+These were rendered by the app itself in demo mode with sample displays, so nothing on the machine that produced them was changed.
+
 ## What it does
 
 - **Brightness and warmth for monitors macOS ignores.** Dim or warm any external display, then put the original colors back with one click or by quitting the app.
@@ -30,6 +46,8 @@ Display changes are never silent. The app applies the new configuration, counts 
 ## Open the app
 
 This repository contains the source, not a built app. Either build it once with Xcode — see [docs/BUILDING.md](docs/BUILDING.md) — or use a community release archive built from this source and double-click **Launch BetterDisplayBro.command**.
+
+Releases from this project are signed ad hoc, not notarized, because that needs a paid Apple Developer certificate. macOS may therefore refuse the first launch. Approve it once from **System Settings → Privacy & Security → Open Anyway**, or right-click the app and choose **Open**. If you want to check what you downloaded, compare it against the published `SHA256SUMS`.
 
 Closing the window leaves the icon in the menu bar. Choose **Quit** from that panel to restore your software color adjustments and exit.
 
@@ -64,6 +82,7 @@ Everything technical lives in [docs/](docs/README.md). The shortcuts:
 | [docs/HIDPI.md](docs/HIDPI.md) | The HiDPI calculator and 1440p guide |
 | [docs/NATIVE_SCALING.md](docs/NATIVE_SCALING.md) | How custom scaling overrides work |
 | [docs/FEATURE_PARITY.md](docs/FEATURE_PARITY.md) | Known gaps against other tools |
+| [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | What has been tested on which hardware, and how to report yours |
 | [docs/AUDIT.md](docs/AUDIT.md) | Source review findings and verification limits |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Release notes |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Contributing, testing, and reporting results |
