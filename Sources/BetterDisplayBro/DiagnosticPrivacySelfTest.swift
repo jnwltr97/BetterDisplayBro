@@ -73,6 +73,17 @@ enum DiagnosticPrivacySelfTest {
             try check((current + supported + selectable).allSatisfy { $0["id"] == nil && $0["nativeModeID"] == nil },
                       "Shared native color mode diagnostics exposed mode IDs")
         }
+        let sharedSettings = shared["settings"] as? [String: Any] ?? [:]
+        let sharedBindings = sharedSettings["shortcutBindings"] as? [String: String] ?? [:]
+        try check(sharedBindings.count == ShortcutAction.allCases.count, "Shared diagnostics lost the shortcut bindings")
+        try check(sharedBindings["brighter"] == ShortcutBindings.standard.binding(for: .brighter).chordLabel,
+                  "Shared diagnostics changed the default shortcut")
+        try check(sharedSettings["globalShortcutsEnabled"] != nil, "Shared diagnostics lost stored settings")
+        let sharedVirtual = shared["virtualScreens"] as? [String: Any] ?? [:]
+        try check(sharedVirtual["supported"] != nil && sharedVirtual["savedDefinitionCount"] != nil,
+                  "Shared diagnostics lost virtual screen state")
+        try check((sharedVirtual["savedDefinitions"] as? [[String: Any]] ?? []).allSatisfy { $0["name"] == nil },
+                  "Shared virtual screen definitions exposed names")
         let summary = try object(DisplayDiagnostics.data(controller: controller, includeModes: false))
         let summaryDisplays = summary["displays"] as? [[String: Any]] ?? []
         let summaryScenes = summary["scenes"] as? [[String: Any]] ?? []

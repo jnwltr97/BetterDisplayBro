@@ -78,10 +78,47 @@ enum DisplayDiagnostics {
             "pendingPreview": controller.pendingChange != nil,
             "scenes": controller.scenes.map { ["id": $0.id.uuidString, "name": $0.name, "displayCount": $0.displays.count] as [String: Any] },
             "virtualDisplayAPIAvailable": DCCanCreateVirtualDisplays(),
+            "settings": settingsReport(),
+            "virtualScreens": virtualScreensReport(),
             "displays": displays
         ]
         return try JSONSerialization.data(withJSONObject: DiagnosticReportPolicy.report(report, privacy: privacy),
                                           options: [.prettyPrinted, .sortedKeys])
+    }
+
+    /// Stored preferences only. No display names, paths, or free text enter this
+    /// section, so the shared report can keep it whole.
+    private static func settingsReport() -> [String: Any] {
+        let defaults = UserDefaults.standard
+        func flag(_ key: String, default fallback: Bool) -> Bool {
+            defaults.object(forKey: key) == nil ? fallback : defaults.bool(forKey: key)
+        }
+        let bindings = GlobalShortcuts.storedBindings(defaults: defaults)
+        return [
+            "globalShortcutsEnabled": flag("globalShortcutsEnabled", default: true),
+            "brightnessKeysEnabled": flag("nativeBrightnessKeysEnabled", default: false),
+            "allowDisplayAutomation": flag("allowDisplayAutomation", default: false),
+            "recreateVirtualScreensAtLaunch": flag("recreateVirtualScreensAtLaunch", default: false),
+            "menuBarShowsResolution": flag("menuBarShowsResolution", default: false),
+            "appearance": defaults.string(forKey: "craftAppearance") ?? "system",
+            "shortcutBindings": Dictionary(uniqueKeysWithValues: ShortcutAction.allCases.map {
+                ($0.rawValue, bindings.binding(for: $0).chordLabel)
+            })
+        ]
+    }
+
+    private static func virtualScreensReport() -> [String: Any] {
+        let manager = VirtualDisplayManager.shared
+        return [
+            "supported": manager.isSupported,
+            "activeCount": manager.displays.count,
+            "awaitingRemovalCount": manager.awaitingSystemRemoval.count,
+            "savedDefinitionCount": manager.savedDefinitions.count,
+            "savedDefinitions": manager.savedDefinitions.map { definition in
+                ["name": definition.name, "width": definition.width, "height": definition.height,
+                 "hiDPI": definition.hiDPI, "refreshRate": definition.refreshRate] as [String: Any]
+            }
+        ]
     }
 
     static func printJSON(controller: DisplayController, includeModes: Bool = true) {
@@ -111,6 +148,20 @@ enum DisplayDiagnostics {
             controller.statusMessage = "Saved \(includeIdentifiers ? "full" : "shared") diagnostics to “\(url.lastPathComponent)”. Nothing was uploaded."
         }
         catch { controller.errorMessage = "Could not export diagnostics: \(error.localizedDescription)" }
+    }
+    /// The shared report, straight to the clipboard, for pasting into an issue.
+    static func copy(controller: DisplayController) {
+        do {
+            let json = try data(controller: controller, privacy: .shared)
+            let text = String(decoding: json, as: UTF8.self)
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString(text, forType: .string)
+            controller.errorMessage = nil
+            controller.statusMessage = "Copied shared diagnostics to the clipboard. Nothing was uploaded."
+        } catch {
+            controller.errorMessage = "Could not build diagnostics: \(error.localizedDescription)"
+        }
     }
 }
 

@@ -4,6 +4,8 @@ Release notes for BetterDisplayBro. Version numbering matches the application.
 
 ## Unreleased
 
+- Diagnostics now report stored settings, the current shortcut combinations, and virtual screen state. Shared reports keep those facts, redact saved virtual screen names, and can be copied straight to the clipboard from Settings → Troubleshooting.
+
 - Settings → Troubleshooting can run the app's own self-test in a separate process and copy the output, so a report can carry the same checks `scripts/verify.sh` runs without opening a terminal.
 - Settings → Startup can recreate saved virtual screens when the app opens. It is off by default, runs once per launch, and names the screens that failed instead of retrying silently.
 - The five global shortcuts can be reassigned in Settings. Combinations need Control, Option, or Command, duplicates are rejected without disturbing working registrations, and **Restore default shortcuts** puts the documented defaults back.

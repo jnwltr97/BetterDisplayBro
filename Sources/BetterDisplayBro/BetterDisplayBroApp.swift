@@ -426,6 +426,9 @@ struct BetterDisplayBroSettings: View {
                 Button("Export diagnostics for sharing…") { DisplayDiagnostics.export(controller: controller) }
                 Text("Uses generic display and scene labels. Omits names, device identifiers, and detailed error text. The report still includes display sizes, modes, and macOS version; review it before sharing.")
                     .font(.caption).foregroundStyle(.secondary)
+                Button("Copy shared diagnostics") { DisplayDiagnostics.copy(controller: controller) }
+                Text("The same shared report, placed on the clipboard for a bug report. Stored settings, shortcut combinations, and virtual screen counts are included; names and identifiers are not. Nothing is uploaded.")
+                    .font(.caption).foregroundStyle(.secondary)
                 DisclosureGroup("Detailed diagnostics") {
                     Button("Export with names and identifiers…") {
                         DisplayDiagnostics.export(controller: controller, includeIdentifiers: true)

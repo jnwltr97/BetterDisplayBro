@@ -87,6 +87,50 @@ final class DiagnosticPrivacyTests: XCTestCase {
         XCTAssertEqual(safeConnection["unavailable"] as? Bool, false)
     }
 
+    func testSharedReportKeepsStoredSettingsAndShortcutChords() throws {
+        var original = report()
+        original["settings"] = [
+            "globalShortcutsEnabled": true, "brightnessKeysEnabled": false,
+            "allowDisplayAutomation": true, "recreateVirtualScreensAtLaunch": true,
+            "menuBarShowsResolution": false, "appearance": "dark",
+            "shortcutBindings": ["brighter": "⌃⌥⌘↑", "cooler": "⌥⌘C"],
+            "recentPaths": "/Users/person/PRIVATE-folder"
+        ]
+        let safe = DiagnosticReportPolicy.report(original, privacy: .shared)
+        let settings = try XCTUnwrap(safe["settings"] as? [String: Any])
+        XCTAssertEqual(settings["globalShortcutsEnabled"] as? Bool, true)
+        XCTAssertEqual(settings["recreateVirtualScreensAtLaunch"] as? Bool, true)
+        XCTAssertEqual(settings["appearance"] as? String, "dark")
+        XCTAssertNil(settings["recentPaths"])
+        let bindings = try XCTUnwrap(settings["shortcutBindings"] as? [String: String])
+        XCTAssertEqual(bindings["cooler"], "⌥⌘C")
+        let encoded = try JSONSerialization.data(withJSONObject: safe, options: [.sortedKeys])
+        XCTAssertFalse(String(decoding: encoded, as: UTF8.self).contains("PRIVATE-folder"))
+    }
+
+    func testSharedReportKeepsVirtualScreenSizesAndRedactsNames() throws {
+        var original = report()
+        original["virtualScreens"] = [
+            "supported": true, "activeCount": 1, "awaitingRemovalCount": 0, "savedDefinitionCount": 1,
+            "savedDefinitions": [["name": "PRIVATE-workspace", "width": 2560, "height": 1440,
+                                  "hiDPI": true, "refreshRate": 60.0] as [String: Any]]
+        ]
+        let safe = DiagnosticReportPolicy.report(original, privacy: .shared)
+        let virtual = try XCTUnwrap(safe["virtualScreens"] as? [String: Any])
+        XCTAssertEqual(virtual["savedDefinitionCount"] as? Int, 1)
+        XCTAssertEqual(virtual["supported"] as? Bool, true)
+        let definitions = try XCTUnwrap(virtual["savedDefinitions"] as? [[String: Any]])
+        XCTAssertNil(definitions.first?["name"])
+        XCTAssertEqual(definitions.first?["width"] as? Int, 2560)
+        XCTAssertEqual(definitions.first?["hiDPI"] as? Bool, true)
+    }
+
+    func testSharedReportOmitsSectionsThatAreAbsent() {
+        let safe = DiagnosticReportPolicy.report(["application": "BetterDisplayBro"], privacy: .shared)
+        XCTAssertNil(safe["settings"])
+        XCTAssertNil(safe["virtualScreens"])
+    }
+
     private func report() -> [String: Any] {
         let colorMode: [String: Any] = [
             "id": "PRIVATE-native-mode", "nativeModeID": "PRIVATE-native-id",

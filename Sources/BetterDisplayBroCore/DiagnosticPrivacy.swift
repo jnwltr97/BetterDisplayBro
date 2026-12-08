@@ -18,6 +18,22 @@ public enum DiagnosticReportPolicy {
             "demo", "pendingPreview", "virtualDisplayAPIAvailable"
         ])
         result["privacy"] = "shared"
+        if let settings = report["settings"] as? [String: Any] {
+            var safeSettings = fields(settings, keys: [
+                "globalShortcutsEnabled", "brightnessKeysEnabled", "allowDisplayAutomation",
+                "recreateVirtualScreensAtLaunch", "menuBarShowsResolution", "appearance"
+            ])
+            // Shortcut chords are rewritten from sanitized key labels, never from
+            // free text, so the map is safe to keep whole.
+            safeSettings["shortcutBindings"] = settings["shortcutBindings"] as? [String: String] ?? [:]
+            result["settings"] = safeSettings
+        }
+        if let virtualScreens = report["virtualScreens"] as? [String: Any] {
+            var safe = fields(virtualScreens, keys: ["supported", "activeCount", "awaitingRemovalCount", "savedDefinitionCount"])
+            safe["savedDefinitions"] = (virtualScreens["savedDefinitions"] as? [[String: Any]] ?? [])
+                .map { fields($0, keys: ["width", "height", "hiDPI", "refreshRate"]) }
+            result["virtualScreens"] = safe
+        }
         result["displays"] = (report["displays"] as? [[String: Any]] ?? []).enumerated().map { index, display in
             var safe = fields(display, keys: [
                 "builtIn", "main", "mirrored", "logicalWidth", "logicalHeight",
