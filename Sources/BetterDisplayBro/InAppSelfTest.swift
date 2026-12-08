@@ -59,7 +59,7 @@ final class InAppSelfTest: ObservableObject {
         logURL = log
         state = .running
 
-        child.terminationHandler = { finished in
+        child.terminationHandler = { [weak self] finished in
             try? handle.close()
             let text = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
             let status = finished.terminationStatus
